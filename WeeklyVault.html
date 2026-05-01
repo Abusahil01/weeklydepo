@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WeeklyVault 🏦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080c14;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.09);
+  --glass-strong: rgba(255,255,255,0.08);
+  --gold: #c9a84c;
+  --gold-light: #f0d080;
+  --gold-dim: rgba(201,168,76,0.15);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --blue: #60a5fa;
+  --text: #f1f5f9;
+  --text-muted: #64748b;
+  --text-soft: #94a3b8;
+  --border: rgba(255,255,255,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(96,165,250,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,255,255,0.01) 0%, transparent 70%);
+}
+
+/* NOISE OVERLAY */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.4;
+}
+
+/* ── SPLASH ──────────────────────────────────────────── */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:var(--bg);
+}
+#splash.hidden{animation:splashOut 0.6s ease forwards}
+@keyframes splashOut{to{opacity:0;transform:scale(1.04);pointer-events:none}}
+
+.splash-vault{
+  font-size:72px;
+  animation:vaultDrop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  filter:drop-shadow(0 0 32px rgba(201,168,76,0.5));
+}
+@keyframes vaultDrop{from{transform:translateY(-60px) scale(0.5);opacity:0}to{transform:none;opacity:1}}
+
+.splash-title{
+  font-family:'DM Serif Display',serif;
+  font-size:36px;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  opacity:0;animation:fadeUp 0.5s ease 0.6s forwards;
+}
+.splash-sub{font-size:13px;color:var(--text-muted);letter-spacing:3px;text-transform:uppercase;opacity:0;animation:fadeUp 0.5s ease 0.85s forwards}
+.splash-line-wrap{width:200px;height:1px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:24px;opacity:0;animation:fadeUp 0.4s ease 1s forwards}
+.splash-line-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-light));animation:fillLine 1.8s ease 1.1s forwards}
+@keyframes fillLine{to{width:100%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ── GLASS UTILITY ───────────────────────────────────── */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+}
+.glass-strong{
+  background:var(--glass-strong);
+  border:1px solid rgba(255,255,255,0.12);
+  backdrop-filter:blur(30px) saturate(1.6);
+}
+
+/* ── AUTH ─────────────────────────────────────────────── */
+#auth-screen{
+  display:none;min-height:100vh;
+  align-items:center;justify-content:center;padding:24px;
+  position:relative;z-index:1;
+}
+.auth-card{
+  width:100%;max-width:420px;
+  border-radius:28px;padding:44px 40px;
+  animation:fadeUp 0.5s ease;
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:"";position:absolute;top:-60px;right:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,0.12),transparent 70%);
+  pointer-events:none;
+}
+.auth-logo{
+  font-size:48px;text-align:center;margin-bottom:12px;
+  filter:drop-shadow(0 0 20px rgba(201,168,76,0.4));
+}
+.auth-brand{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;text-align:center;letter-spacing:1px;margin-bottom:4px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.auth-tagline{text-align:center;font-size:12px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:30px}
+.tab-row{display:flex;background:rgba(0,0,0,0.3);border-radius:12px;padding:4px;gap:4px;margin-bottom:24px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:9px;border-radius:9px;border:none;cursor:pointer;font-weight:600;font-size:13px;letter-spacing:0.5px;transition:all 0.25s;background:none;color:var(--text-muted)}
+.tab-btn.active{background:linear-gradient(135deg,var(--gold),#a87f30);color:#1a1000;box-shadow:0 4px 16px rgba(201,168,76,0.3)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.field-wrap{position:relative}
+.field-wrap input{
+  width:100%;padding:14px 16px;border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;
+  background:rgba(0,0,0,0.3);border:1px solid var(--border);color:var(--text);outline:none;
+  transition:border 0.2s,box-shadow 0.2s;letter-spacing:0.3px;
+}
+.field-wrap input:focus{border-color:rgba(201,168,76,0.5);box-shadow:0 0 0 3px rgba(201,168,76,0.08)}
+.field-wrap input::placeholder{color:var(--text-muted)}
+.err{color:var(--red);font-size:12px;min-height:16px}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#a87f30);
+  border:none;border-radius:12px;padding:14px;
+  color:#1a1000;font-weight:700;font-size:15px;font-family:'DM Sans',sans-serif;
+  cursor:pointer;width:100%;letter-spacing:0.5px;
+  transition:all 0.2s;box-shadow:0 4px 24px rgba(201,168,76,0.2);
+}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(201,168,76,0.35)}
+.btn-ghost{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:10px;padding:8px 16px;color:var(--text-soft);
+  cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all 0.2s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15)}
+.auth-note{font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.5}
+
+/* ── APP ──────────────────────────────────────────────── */
+#app-screen{display:none;position:relative;z-index:1;min-height:100vh;padding-bottom:60px}
+
+/* Header */
+.hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  background:rgba(8,12,20,0.7);backdrop-filter:blur(20px);
+  position:sticky;top:0;z-index:20;
+}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.hdr-logo{font-size:24px;filter:drop-shadow(0 0 10px rgba(201,168,76,0.5))}
+.hdr-name{
+  font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:0.5px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.role-pill{
+  font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+}
+.role-pill.admin{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(201,168,76,0.25)}
+.role-pill.viewer{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.2)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.user-label{font-size:12px;color:var(--text-muted)}
+
+/* Tabs */
+.section-tabs{
+  display:flex;gap:0;padding:20px 24px 0;
+  border-bottom:1px solid var(--border);
+}
+.sec-tab{
+  padding:10px 24px;font-size:14px;font-weight:600;letter-spacing:0.3px;
+  border:none;background:none;color:var(--text-muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all 0.2s;font-family:'DM Sans',sans-serif;
+  position:relative;bottom:-1px;
+}
+.sec-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.sec-tab:hover:not(.active){color:var(--text-soft)}
+
+/* Content area */
+.sec-content{display:none;animation:fadeUp 0.3s ease}
+.sec-content.active{display:block}
+
+/* Month Nav */
+.month-nav{
+  display:flex;align-items:center;justify-content:center;gap:24px;
+  padding:20px 24px 10px;
+}
+.mnav-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  color:var(--text);cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.mnav-btn:hover{background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.3);color:var(--gold)}
+.month-title{
+  font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:0.5px;
+  min-width:200px;text-align:center;
+  background:linear-gradient(135deg,#f1f5f9,var(--text-soft));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* Summary Cards */
+.cards-row{display:flex;gap:12px;padding:10px 24px 16px;flex-wrap:wrap}
+.scard{
+  flex:1 1 120px;border-radius:18px;padding:16px 18px;
+  position:relative;overflow:hidden;animation:cardPop 0.4s ease both;
+}
+.scard::after{
+  content:"";position:absolute;top:0;right:0;
+  width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,0.05),transparent 70%);
+}
+.scard:nth-child(1){animation-delay:0.05s}
+.scard:nth-child(2){animation-delay:0.1s}
+.scard:nth-child(3){animation-delay:0.15s}
+.scard:nth-child(4){animation-delay:0.2s}
+@keyframes cardPop{from{opacity:0;transform:scale(0.92) translateY(8px)}to{opacity:1;transform:none}}
+.sc-icon{font-size:20px;margin-bottom:8px;opacity:0.8}
+.sc-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px}
+.sc-value{font-size:22px;font-weight:700;font-family:'DM Serif Display',serif}
+.sc-value.gold{background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc-value.green{color:var(--green)}
+
+/* Admin bar */
+.admin-bar{
+  display:flex;align-items:center;gap:10px;padding:0 24px 14px;flex-wrap:wrap;
+}
+.btn-add{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);
+  color:var(--gold);border-radius:10px;padding:8px 16px;
+  cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all 0.2s;
+}
+.btn-add:hover{background:rgba(201,168,76,0.15);border-color:rgba(201,168,76,0.4)}
+.btn-wa{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);
+  color:var(--green);border-radius:10px;padding:8px 16px;
+  cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all 0.2s;
+}
+.btn-wa:hover{background:rgba(74,222,128,0.15)}
+
+/* Table */
+.table-wrap{overflow-x:auto;padding:0 24px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:500px}
+thead tr{background:rgba(0,0,0,0.3)}
+th{
+  padding:12px 10px;color:var(--text-muted);font-weight:600;
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  text-align:center;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:5;background:rgba(8,12,20,0.95);
+  backdrop-filter:blur(10px);white-space:nowrap;
+}
+td{padding:8px 10px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.03)}
+tbody tr{animation:rowIn 0.3s ease both;transition:background 0.15s}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+@keyframes rowIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.sticky-col{position:sticky;left:0;z-index:3;background:rgba(8,12,20,0.95);backdrop-filter:blur(10px)}
+th.sticky-col{z-index:6;background:rgba(8,12,20,0.98)}
+.today-row{background:rgba(201,168,76,0.03)!important}
+
+.week-chip{
+  display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,0.05);color:var(--text-soft);border:1px solid var(--border);
+}
+.week-chip.current{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,168,76,0.3)}
+
+.person-head{display:flex;flex-direction:column;align-items:center;gap:2px}
+.person-total-badge{
+  font-size:11px;color:var(--gold);font-weight:700;letter-spacing:0.3px;
+}
+.del-btn{
+  background:none;border:none;color:rgba(248,113,113,0.4);cursor:pointer;
+  font-size:10px;padding:0 2px;transition:color 0.2s;
+}
+.del-btn:hover{color:var(--red)}
+
+/* Tick button */
+.tick-btn{
+  width:32px;height:32px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.03);
+  color:transparent;font-size:16px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.tick-btn:hover:not(.viewer){
+  border-color:rgba(201,168,76,0.4);
+  background:rgba(201,168,76,0.05);
+  transform:scale(1.1);
+}
+.tick-btn.paid{
+  border-color:rgba(74,222,128,0.4);
+  background:rgba(74,222,128,0.1);
+  color:var(--green);
+  box-shadow:0 0 12px rgba(74,222,128,0.15);
+}
+.tick-btn.viewer{cursor:default}
+.week-total{
+  font-weight:700;font-size:13px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ── WITHDRAWAL SECTION ─────────────────────────────── */
+.wd-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 24px 14px;
+}
+.wd-title{font-family:'DM Serif Display',serif;font-size:20px}
+.wd-list{padding:0 24px;display:flex;flex-direction:column;gap:10px}
+.wd-card{
+  border-radius:16px;padding:16px 20px;
+  animation:fadeUp 0.3s ease both;
+  position:relative;overflow:hidden;
+}
+.wd-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:2px 0 0 2px;
+}
+.wd-card.withdrawal::before{background:linear-gradient(180deg,var(--red),transparent)}
+.wd-card.return::before{background:linear-gradient(180deg,var(--green),transparent)}
+.wd-top{display:flex;justify-content:space-between;align-items:flex-start}
+.wd-name{font-weight:700;font-size:15px}
+.wd-amount{font-family:'DM Serif Display',serif;font-size:18px}
+.wd-amount.wd{color:var(--red)}
+.wd-amount.ret{color:var(--green)}
+.wd-meta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+.wd-tag{
+  font-size:11px;color:var(--text-muted);padding:2px 8px;
+  border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+}
+.wd-note{font-size:12px;color:var(--text-soft);margin-top:6px;font-style:italic}
+.wd-del{
+  background:none;border:none;color:rgba(248,113,113,0.3);
+  cursor:pointer;font-size:12px;transition:color 0.2s;
+}
+.wd-del:hover{color:var(--red)}
+.empty-wd{
+  text-align:center;padding:60px 20px;color:var(--text-muted);
+  font-size:14px;letter-spacing:0.3px;
+}
+.empty-wd .empty-icon{font-size:40px;margin-bottom:12px;opacity:0.4}
+
+/* Member net balance */
+.net-cards{display:flex;flex-direction:column;gap:8px;padding:14px 24px}
+.net-row{
+  border-radius:12px;padding:12px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.net-name{font-size:14px;font-weight:600}
+.net-vals{display:flex;gap:20px;align-items:center}
+.net-item{text-align:right}
+.net-item-label{font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+.net-item-val{font-size:14px;font-weight:700}
+.divider{height:1px;background:var(--border);margin:8px 24px}
+
+/* ── MODALS ───────────────────────────────────────────── */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:50;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:24px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:420px;border-radius:24px;padding:32px;
+  animation:fadeUp 0.25s ease;position:relative;overflow:hidden;
+}
+.modal::before{
+  content:"";position:absolute;top:-40px;right:-40px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,0.08),transparent 70%);pointer-events:none;
+}
+.modal-title{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:4px}
+.modal-sub{color:var(--text-muted);font-size:13px;margin-bottom:22px}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.form-input{
+  background:rgba(0,0,0,0.3);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--text);
+  font-size:14px;font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:border 0.2s;
+}
+.form-input:focus{border-color:rgba(201,168,76,0.4);box-shadow:0 0 0 3px rgba(201,168,76,0.06)}
+.form-input::placeholder{color:var(--text-muted)}
+select.form-input{cursor:pointer}
+option{background:#1a1f2e}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.btn-cancel-modal{
+  width:100%;padding:12px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text-muted);cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:14px;margin-top:8px;transition:all 0.2s;
+}
+.btn-cancel-modal:hover{background:rgba(255,255,255,0.06)}
+.toggle-row{display:flex;background:rgba(0,0,0,0.3);border-radius:10px;padding:3px;gap:3px;margin-bottom:20px;border:1px solid var(--border)}
+.toggle-opt{
+  flex:1;padding:8px;border:none;border-radius:8px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;
+  background:none;color:var(--text-muted);transition:all 0.2s;
+}
+.toggle-opt.active.wd{background:rgba(248,113,113,0.2);color:var(--red);border:1px solid rgba(248,113,113,0.25)}
+.toggle-opt.active.ret{background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.2)}
+
+/* Toast */
+#toast{
+  display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  border-radius:14px;padding:12px 24px;font-size:14px;font-weight:600;
+  z-index:100;box-shadow:0 8px 40px rgba(0,0,0,0.5);white-space:nowrap;
+  background:rgba(30,35,50,0.95);border:1px solid var(--border);
+  backdrop-filter:blur(20px);color:var(--text);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-vault">🏦</div>
+  <div class="splash-title">WeeklyVault</div>
+  <div class="splash-sub">Premium Group Savings</div>
+  <div class="splash-line-wrap"><div class="splash-line-fill"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card glass-strong">
+    <div class="auth-logo">🏦</div>
+    <div class="auth-brand">WeeklyVault</div>
+    <div class="auth-tagline">Premium Group Savings</div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="login-form" class="auth-form">
+      <div class="field-wrap"><input type="email" id="login-email" placeholder="Email address"/></div>
+      <div class="field-wrap"><input type="password" id="login-pass" placeholder="Password"/></div>
+      <div class="err" id="login-err"></div>
+      <button class="btn-gold" onclick="handleLogin()">Sign In</button>
+    </div>
+    <div id="signup-form" class="auth-form" style="display:none">
+      <div class="field-wrap"><input type="text" id="su-name" placeholder="Your full name"/></div>
+      <div class="field-wrap"><input type="email" id="su-email" placeholder="Email address"/></div>
+      <div class="field-wrap"><input type="password" id="su-pass" placeholder="Password (min 6 chars)"/></div>
+      <div class="err" id="signup-err"></div>
+      <button class="btn-gold" onclick="handleSignup()">Create Account</button>
+      <p class="auth-note">New accounts are view-only. Admin manages members.</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-brand">
+      <span class="hdr-logo">🏦</span>
+      <span class="hdr-name">WeeklyVault</span>
+      <span class="role-pill" id="role-pill">Viewer</span>
+    </div>
+    <div class="hdr-right">
+      <span class="user-label" id="user-label"></span>
+      <button class="btn-ghost" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Section Tabs -->
+  <div class="section-tabs">
+    <button class="sec-tab active" onclick="switchSection('savings')">📈 Savings</button>
+    <button class="sec-tab" onclick="switchSection('withdrawals')">📤 Withdrawals</button>
+    <button class="sec-tab" onclick="switchSection('balances')">⚖️ Net Balances</button>
+  </div>
+
+  <!-- ── SAVINGS SECTION ── -->
+  <div class="sec-content active" id="sec-savings">
+    <div class="month-nav">
+      <button class="mnav-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="month-title" id="month-title"></div>
+      <button class="mnav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cards-row">
+      <div class="scard glass"><div class="sc-icon">💰</div><div class="sc-label">This Month</div><div class="sc-value gold" id="sc-month">₹0</div></div>
+      <div class="scard glass"><div class="sc-icon">👥</div><div class="sc-label">Members</div><div class="sc-value" id="sc-members">0</div></div>
+      <div class="scard glass"><div class="sc-icon">🏆</div><div class="sc-label">Present Vault</div><div class="sc-value gold" id="sc-total">₹0</div></div>
+      <div class="scard glass"><div class="sc-icon">📊</div><div class="sc-label">Progress</div><div class="sc-value green" id="sc-progress">0%</div></div>
+    </div>
+    <div class="admin-bar" id="admin-bar" style="display:none">
+      <button class="btn-add" onclick="openModal('add-member-modal')">+ Add Member</button>
+      <button class="btn-wa" onclick="shareWhatsApp()">📲 WhatsApp Report</button>
+    </div>
+    <div class="table-wrap">
+      <table id="main-table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      <div style="text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px" id="empty-table" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ── WITHDRAWALS SECTION ── -->
+  <div class="sec-content" id="sec-withdrawals">
+    <div class="wd-header">
+      <div class="wd-title">Withdrawal Records</div>
+      <button class="btn-add" id="add-wd-btn" style="display:none" onclick="openModal('wd-modal')">+ Record</button>
+    </div>
+    <div class="wd-list" id="wd-list"></div>
+  </div>
+
+  <!-- ── BALANCES SECTION ── -->
+  <div class="sec-content" id="sec-balances">
+    <div class="wd-header">
+      <div class="wd-title">Net Balances</div>
+    </div>
+    <div class="net-cards" id="net-cards"></div>
+  </div>
+</div>
+
+<!-- ── ADD MEMBER MODAL ── -->
+<div class="overlay" id="add-member-modal">
+  <div class="modal glass-strong">
+    <div class="modal-title">Add Member</div>
+    <div class="modal-sub">New members can log in to view their progress</div>
+    <div class="form-group"><div class="form-label">Full Name</div><input type="text" id="nm-name" placeholder="Enter full name" class="form-input"/></div>
+    <div class="form-group"><div class="form-label">Email (optional)</div><input type="email" id="nm-email" placeholder="member@email.com" class="form-input"/></div>
+    <button class="btn-gold" onclick="handleAddMember()">Add Member</button>
+    <button class="btn-cancel-modal" onclick="closeModal('add-member-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── WITHDRAWAL MODAL ── -->
+<div class="overlay" id="wd-modal">
+  <div class="modal glass-strong">
+    <div class="modal-title" id="wd-modal-title">Record Transaction</div>
+    <div class="modal-sub">Track withdrawals and repayments</div>
+    <div class="toggle-row">
+      <button class="toggle-opt active wd" id="wd-toggle-wd" onclick="setWdType('withdrawal')">📤 Withdrawal</button>
+      <button class="toggle-opt" id="wd-toggle-ret" onclick="setWdType('return')">📥 Return</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Member</div>
+      <select class="form-input" id="wd-member"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Amount (₹)</div>
+        <input type="number" class="form-input" id="wd-amount" placeholder="0"/>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Date</div>
+        <input type="date" class="form-input" id="wd-date"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Note (optional)</div>
+      <input type="text" class="form-input" id="wd-note" placeholder="e.g. Emergency, Medical..."/>
+    </div>
+    <button class="btn-gold" onclick="handleAddWithdrawal()">Save Record</button>
+    <button class="btn-cancel-modal" onclick="closeModal('wd-modal')">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, deleteDoc, getDocs, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmvVAADU5GTmPDpU-mmUjejdJ5T_j9C38",
+  authDomain: "ourdepositeweek.firebaseapp.com",
+  projectId: "ourdepositeweek",
+  storageBucket: "ourdepositeweek.firebasestorage.app",
+  messagingSenderId: "6038942061",
+  appId: "1:6038942061:web:699292d0bc5358c46cea64",
+  measurementId: "G-8VVMGD3E2N"
+};
+
+const WEEKLY = 100;
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9hc8CdHXF46OwFQyN60t7E8YWDN6yGUGA-H8J1KfG5BqUzqdcyKXDxgZ-eNlo5JuS/exec";
+
+const fireApp = initializeApp(firebaseConfig);
+const auth = getAuth(fireApp);
+const db = getFirestore(fireApp);
+
+let currentUser=null, userRole=null, userName="";
+let members=[], payments={}, withdrawals=[];
+let currentMonth=new Date().getMonth(), currentYear=new Date().getFullYear();
+let wdType="withdrawal";
+let unsubMembers=null, unsubPayments=null, unsubWithdrawals=null;
+
+// ── Helpers ──────────────────────────────────────────
+function pad(n){return String(n).padStart(2,"0")}
+function weeksInMonth(y,m){
+  const days=new Date(y,m+1,0).getDate();
+  return Math.ceil(days/7);
+}
+function monthId(){return `${currentYear}-${pad(currentMonth+1)}`}
+function weekKey(uid,w){return `${uid}_w${pad(w)}`}
+
+// Get week number (1-based) for a given day
+function weekOfDay(day){return Math.ceil(day/7)}
+
+// ── Splash ────────────────────────────────────────────
+function showSplash(cb){
+  const s=document.getElementById("splash");
+  setTimeout(()=>{
+    s.style.transition="opacity 0.6s ease";
+    s.style.opacity="0";
+    s.style.pointerEvents="none";
+    setTimeout(()=>{s.style.display="none";cb()},650);
+  },2800);
+}
+
+// Safety fallback — hide splash after 5s no matter what
+setTimeout(()=>{
+  const s=document.getElementById("splash");
+  if(s&&s.style.display!=="none"){
+    s.style.transition="opacity 0.5s";s.style.opacity="0";
+    setTimeout(()=>{s.style.display="none";
+      if(!currentUser)showAuth();
+    },500);
+  }
+},5000);
+
+// ── Auth state ────────────────────────────────────────
+onAuthStateChanged(auth,async user=>{
+  if(user){
+    currentUser=user;
+    try{
+      const snap=await getDoc(doc(db,"auth_users",user.uid));
+      if(snap.exists()){userRole=snap.data().role||"viewer";userName=snap.data().name||user.email}
+      else{
+        const fb=user.displayName||user.email.split("@")[0];
+        await setDoc(doc(db,"auth_users",user.uid),{name:fb,email:user.email,role:"viewer"});
+        userRole="viewer";userName=fb;
+      }
+    }catch{userRole="viewer";userName=user.email.split("@")[0]}
+    showSplash(()=>showApp());
+  }else{currentUser=null;userRole=null;showAuth()}
+});
+
+function showAuth(){
+  document.getElementById("auth-screen").style.display="flex";
+  document.getElementById("app-screen").style.display="none";
+  if(unsubMembers){unsubMembers();unsubMembers=null}
+  if(unsubPayments){unsubPayments();unsubPayments=null}
+  if(unsubWithdrawals){unsubWithdrawals();unsubWithdrawals=null}
+}
+
+function showApp(){
+  document.getElementById("auth-screen").style.display="none";
+  document.getElementById("app-screen").style.display="block";
+  document.getElementById("user-label").textContent=userName;
+  const pill=document.getElementById("role-pill");
+  pill.textContent=userRole==="admin"?"Admin":"Viewer";
+  pill.className="role-pill "+userRole;
+  document.getElementById("admin-bar").style.display=userRole==="admin"?"flex":"none";
+  document.getElementById("add-wd-btn").style.display=userRole==="admin"?"flex":"none";
+  subscribeMembers();subscribePayments();subscribeWithdrawals();renderMonthTitle();
+}
+
+function subscribeMembers(){
+  if(unsubMembers)unsubMembers();
+  unsubMembers=onSnapshot(collection(db,"users"),snap=>{
+    members=snap.docs.map(d=>({uid:d.id,...d.data()}));
+    renderTable();renderWithdrawals();renderBalances();computeOverall();populateMemberSelect();
+  });
+}
+function subscribePayments(){
+  if(unsubPayments)unsubPayments();
+  unsubPayments=onSnapshot(doc(db,"payments",monthId()),snap=>{
+    payments=snap.exists()?snap.data():{};
+    renderTable();renderBalances();
+  });
+}
+function subscribeWithdrawals(){
+  if(unsubWithdrawals)unsubWithdrawals();
+  const q=query(collection(db,"withdrawals"),orderBy("date","desc"));
+  unsubWithdrawals=onSnapshot(q,snap=>{
+    withdrawals=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderWithdrawals();renderBalances();
+  });
+}
+
+async function computeOverall(){
+  try{
+    const snap=await getDocs(collection(db,"payments"));
+    let t=0;
+    const counted=new Set();
+    snap.forEach(d=>{
+      Object.entries(d.data()).forEach(([k,v])=>{
+        if(v===true&&!counted.has(d.id+k)){counted.add(d.id+k);t+=WEEKLY;}
+      });
+    });
+    // Subtract withdrawals, add back returns
+    const wdSnap=await getDocs(collection(db,"withdrawals"));
+    wdSnap.forEach(d=>{
+      const wd=d.data();
+      if(wd.type==="withdrawal") t-=(wd.amount||0);
+      else if(wd.type==="return") t+=(wd.amount||0);
+    });
+    document.getElementById("sc-total").textContent=`₹${Math.max(0,t)}`;
+  }catch(e){}
+}
+
+function renderMonthTitle(){
+  const mn=new Date(currentYear,currentMonth).toLocaleString("default",{month:"long"});
+  document.getElementById("month-title").textContent=`${mn} ${currentYear}`;
+}
+
+// ── Savings Table (week-based) ────────────────────────
+function renderTable(){
+  const isAdmin=userRole==="admin";
+  const today=new Date();
+  const totalDays=new Date(currentYear,currentMonth+1,0).getDate();
+  // Build weeks: each 7 days, last week gets remainder
+  const weeks=[];
+  let d=1;
+  while(d<=totalDays){weeks.push({start:d,end:Math.min(d+6,totalDays)});d+=7;}
+  const numWeeks=weeks.length;
+
+  // Summary cards
+  let monthTotal=0;
+  members.forEach(m=>{for(let w=1;w<=numWeeks;w++) if(payments[weekKey(m.uid,w)])monthTotal+=WEEKLY;});
+  const expected=members.length*numWeeks*WEEKLY;
+  document.getElementById("sc-month").textContent=`₹${monthTotal}`;
+  document.getElementById("sc-members").textContent=members.length;
+  document.getElementById("sc-progress").textContent=expected?`${Math.round(monthTotal/expected*100)}%`:"0%";
+
+  const emptyEl=document.getElementById("empty-table");
+  if(members.length===0){
+    document.getElementById("main-table").style.display="none";
+    emptyEl.style.display="block";
+    emptyEl.textContent="No members yet. Admin can add members.";
+    return;
+  }
+  document.getElementById("main-table").style.display="";
+  emptyEl.style.display="none";
+
+  const isCurrentMonthYear=today.getMonth()===currentMonth&&today.getFullYear()===currentYear;
+  const todayWeek=isCurrentMonthYear?Math.ceil(today.getDate()/7):null;
+
+  // Head
+  let hRow=`<tr><th class="sticky-col" style="min-width:80px">Week</th>`;
+  members.forEach(m=>{
+    const mt=memberWeekTotal(m.uid,numWeeks);
+    hRow+=`<th style="min-width:110px"><div class="person-head">
+      <span>${m.name}${isAdmin?` <button class="del-btn" onclick="removeMember('${m.uid}')">✕</button>`:""}</span>
+      <span class="person-total-badge">₹${mt}</span>
+    </div></th>`;
+  });
+  hRow+=`<th>Week Total</th></tr>`;
+  document.getElementById("thead").innerHTML=hRow;
+
+  let body="";
+  weeks.forEach(({start,end},idx)=>{
+    const w=idx+1;
+    const isCurrent=todayWeek===w;
+    const delay=Math.min(idx*0.07,0.4);
+    const wkTotal=members.filter(m=>payments[weekKey(m.uid,w)]).length*WEEKLY;
+    body+=`<tr class="${isCurrent?"today-row":""}" style="animation-delay:${delay}s">`;
+    body+=`<td class="sticky-col"><span class="week-chip${isCurrent?" current":""}">Wk ${w}<br><small style="font-size:10px;color:var(--text-muted)">${pad(start)}–${pad(end)}</small></span></td>`;
+    members.forEach(m=>{
+      const paid=!!payments[weekKey(m.uid,w)];
+      body+=`<td><button class="tick-btn${paid?" paid":""}${!isAdmin?" viewer":""}" onclick="${isAdmin?`togglePay('${m.uid}',${w})`:"void(0)"}">${paid?"✓":""}</button></td>`;
+    });
+    body+=`<td class="week-total">₹${wkTotal}</td></tr>`;
+  });
+  document.getElementById("tbody").innerHTML=body;
+}
+
+function memberWeekTotal(uid,numWeeks){
+  let t=0;for(let w=1;w<=numWeeks;w++) if(payments[weekKey(uid,w)])t+=WEEKLY;return t;
+}
+
+window.togglePay=async function(uid,week){
+  const key=weekKey(uid,week);
+  const newVal=!payments[key];
+  await setDoc(doc(db,"payments",monthId()),{...payments,[key]:newVal});
+  const m=members.find(x=>x.uid===uid);
+  syncSheets({action:"togglePayment",name:m?.name,week:`${monthId()}-W${week}`,paid:newVal});
+};
+
+// ── Withdrawals ───────────────────────────────────────
+function renderWithdrawals(){
+  const list=document.getElementById("wd-list");
+  const isAdmin=userRole==="admin";
+  if(withdrawals.length===0){
+    list.innerHTML=`<div class="empty-wd"><div class="empty-icon">📭</div>No records yet${isAdmin?". Use the + Record button above.":""}</div>`;
+    return;
+  }
+  list.innerHTML=withdrawals.map((wd,i)=>{
+    const m=members.find(x=>x.uid===wd.memberUid);
+    const name=m?.name||wd.memberName||"Unknown";
+    const isWd=wd.type==="withdrawal";
+    const sign=isWd?"−":"＋";
+    const amtCls=isWd?"wd":"ret";
+    const dateStr=wd.date?new Date(wd.date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"—";
+    return `<div class="wd-card glass ${wd.type}" style="animation-delay:${i*0.05}s">
+      <div class="wd-top">
+        <div class="wd-name">${name}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="wd-amount ${amtCls}">${sign}₹${wd.amount?.toLocaleString()||0}</div>
+          ${isAdmin?`<button class="wd-del" onclick="deleteWithdrawal('${wd.id}')">✕</button>`:""}
+        </div>
+      </div>
+      <div class="wd-meta">
+        <span class="wd-tag">${isWd?"📤 Withdrawal":"📥 Return"}</span>
+        <span class="wd-tag">📅 ${dateStr}</span>
+        ${wd.note?`<span class="wd-tag">📝 ${wd.note}</span>`:""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ── Net Balances ──────────────────────────────────────
+async function renderBalances(){
+  const container=document.getElementById("net-cards");
+  if(members.length===0){
+    container.innerHTML=`<div class="empty-wd"><div class="empty-icon">⚖️</div>No members yet.</div>`;
+    return;
+  }
+  // Compute all-time savings per member
+  let allPayments={};
+  try{
+    const snap=await getDocs(collection(db,"payments"));
+    snap.forEach(d=>{Object.assign(allPayments,Object.fromEntries(Object.entries(d.data()).map(([k,v])=>[k,v])))});
+  }catch(e){}
+
+  container.innerHTML=members.map(m=>{
+    // Savings: count all paid weeks across all months for this member
+    let saved=0;
+    Object.entries(allPayments).forEach(([k,v])=>{if(v&&k.startsWith(`${m.uid}_`))saved+=WEEKLY});
+    // Withdrawals net
+    const totalWd=withdrawals.filter(w=>w.memberUid===m.uid&&w.type==="withdrawal").reduce((s,w)=>s+(w.amount||0),0);
+    const totalRet=withdrawals.filter(w=>w.memberUid===m.uid&&w.type==="return").reduce((s,w)=>s+(w.amount||0),0);
+    const net=saved-totalWd+totalRet;
+    const outstanding=totalWd-totalRet;
+    return `<div class="net-row glass">
+      <div class="net-name">${m.name}</div>
+      <div class="net-vals">
+        <div class="net-item">
+          <div class="net-item-label">Saved</div>
+          <div class="net-item-val" style="color:var(--gold)">₹${saved.toLocaleString()}</div>
+        </div>
+        <div class="net-item">
+          <div class="net-item-label">Owed</div>
+          <div class="net-item-val" style="color:${outstanding>0?"var(--red)":"var(--green)"}">₹${Math.max(0,outstanding).toLocaleString()}</div>
+        </div>
+        <div class="net-item">
+          <div class="net-item-label">Net</div>
+          <div class="net-item-val" style="color:${net>=0?"var(--green)":"var(--red)"}">₹${net.toLocaleString()}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join("<div class='divider'></div>");
+}
+
+// ── Withdrawal CRUD ───────────────────────────────────
+function populateMemberSelect(){
+  const sel=document.getElementById("wd-member");
+  sel.innerHTML=members.map(m=>`<option value="${m.uid}">${m.name}</option>`).join("");
+}
+
+window.setWdType=function(type){
+  wdType=type;
+  document.getElementById("wd-toggle-wd").className="toggle-opt"+(type==="withdrawal"?" active wd":"");
+  document.getElementById("wd-toggle-ret").className="toggle-opt"+(type==="return"?" active ret":"");
+};
+
+window.handleAddWithdrawal=async function(){
+  if(userRole!=="admin"){showToast("Admin only");return}
+  const memberUid=document.getElementById("wd-member").value;
+  const amount=parseFloat(document.getElementById("wd-amount").value);
+  const date=document.getElementById("wd-date").value;
+  const note=document.getElementById("wd-note").value.trim();
+  if(!memberUid||!amount||amount<=0){showToast("Enter valid member and amount");return}
+  if(!date){showToast("Select a date");return}
+  const m=members.find(x=>x.uid===memberUid);
+  await addDoc(collection(db,"withdrawals"),{
+    memberUid,memberName:m?.name||"",type:wdType,amount,date,note,
+    createdAt:new Date().toISOString()
+  });
+  closeModal("wd-modal");
+  document.getElementById("wd-amount").value="";
+  document.getElementById("wd-note").value="";
+  showToast(wdType==="withdrawal"?"Withdrawal recorded!":"Return recorded!");
+  syncSheets({action:wdType,name:m?.name,amount,date,note});
+};
+
+window.deleteWithdrawal=async function(id){
+  if(!confirm("Delete this record?"))return;
+  await deleteDoc(doc(db,"withdrawals",id));
+  showToast("Record deleted.");
+};
+
+// ── Member CRUD ───────────────────────────────────────
+window.handleAddMember=async function(){
+  if(userRole!=="admin"){showToast("Admin only");return}
+  const name=document.getElementById("nm-name").value.trim();
+  const email=document.getElementById("nm-email").value.trim();
+  if(!name){showToast("Enter a name");return}
+  await setDoc(doc(db,"users","member_"+Date.now()),{name,email,role:"viewer"});
+  document.getElementById("nm-name").value="";
+  document.getElementById("nm-email").value="";
+  closeModal("add-member-modal");
+  showToast("Member added!");
+};
+
+window.removeMember=async function(uid){
+  if(!confirm("Remove this member?"))return;
+  await deleteDoc(doc(db,"users",uid));
+  showToast("Member removed.");
+};
+
+window.changeMonth=function(dir){
+  currentMonth+=dir;
+  if(currentMonth>11){currentMonth=0;currentYear++}
+  if(currentMonth<0){currentMonth=11;currentYear--}
+  renderMonthTitle();
+  payments={};
+  renderTable();
+  subscribePayments();
+};
+
+// ── Section switching ─────────────────────────────────
+window.switchSection=function(sec){
+  document.querySelectorAll(".sec-tab").forEach((t,i)=>{
+    t.classList.toggle("active",["savings","withdrawals","balances"][i]===sec);
+  });
+  document.querySelectorAll(".sec-content").forEach((c,i)=>{
+    c.classList.toggle("active",["sec-savings","sec-withdrawals","sec-balances"][i]===`sec-${sec}`);
+  });
+  if(sec==="balances")renderBalances();
+};
+
+// ── Auth ──────────────────────────────────────────────
+window.handleLogin=async function(){
+  const email=document.getElementById("login-email").value.trim();
+  const pass=document.getElementById("login-pass").value;
+  document.getElementById("login-err").textContent="";
+  try{await signInWithEmailAndPassword(auth,email,pass)}
+  catch{document.getElementById("login-err").textContent="Invalid email or password."}
+};
+
+window.handleSignup=async function(){
+  const name=document.getElementById("su-name").value.trim();
+  const email=document.getElementById("su-email").value.trim();
+  const pass=document.getElementById("su-pass").value;
+  document.getElementById("signup-err").textContent="";
+  if(!name){document.getElementById("signup-err").textContent="Enter your name";return}
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await setDoc(doc(db,"auth_users",cred.user.uid),{name,email,role:"viewer"});
+    showToast("Account created!");
+    switchTab("login");
+  }catch(e){document.getElementById("signup-err").textContent=e.message.replace("Firebase:","").replace(/\(.*\)/,"")}
+};
+
+window.handleLogout=function(){signOut(auth)};
+window.switchTab=function(tab){
+  document.getElementById("login-form").style.display=tab==="login"?"flex":"none";
+  document.getElementById("signup-form").style.display=tab==="signup"?"flex":"none";
+  document.getElementById("tab-login").className="tab-btn"+(tab==="login"?" active":"");
+  document.getElementById("tab-signup").className="tab-btn"+(tab==="signup"?" active":"");
+  document.getElementById("login-err").textContent="";
+  document.getElementById("signup-err").textContent="";
+};
+
+// ── Modals ────────────────────────────────────────────
+window.openModal=function(id){
+  if(id==="wd-modal"){
+    const today=new Date().toISOString().split("T")[0];
+    document.getElementById("wd-date").value=today;
+    document.getElementById("wd-amount").value="";
+    document.getElementById("wd-note").value="";
+    setWdType("withdrawal");
+    populateMemberSelect();
+  }
+  document.getElementById(id).classList.add("show");
+};
+window.closeModal=function(id){document.getElementById(id).classList.remove("show")};
+document.querySelectorAll(".overlay").forEach(o=>{
+  o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("show")});
+});
+
+// ── Toast ─────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.style.display="block";
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.style.display="none",3000);
+}
+
+// ── Sheets sync ───────────────────────────────────────
+async function syncSheets(payload){
+  try{await fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)})}catch(e){}
+}
+
+// ── WhatsApp Report ───────────────────────────────────
+window.shareWhatsApp=function(){
+  const today=new Date();
+  const numWeeks=weeksInMonth(currentYear,currentMonth);
+  const mn=new Date(currentYear,currentMonth).toLocaleString("default",{month:"long"});
+  let paid=[],unpaid=[];
+  members.forEach(m=>{
+    let allPaid=true;
+    for(let w=1;w<=numWeeks;w++) if(!payments[weekKey(m.uid,w)]){allPaid=false;break}
+    if(allPaid)paid.push(m.name);else unpaid.push(m.name);
+  });
+  const total=members.reduce((s,m)=>{let t=0;for(let w=1;w<=numWeeks;w++) if(payments[weekKey(m.uid,w)])t+=WEEKLY;return s+t},0);
+  let msg=`🏦 *WeeklyVault Report*\n📅 ${mn} ${currentYear}\n\n`;
+  msg+=`✅ *Fully Paid (${paid.length}):*\n${paid.length?paid.map(n=>"  • "+n).join("\n"):"  None"}\n\n`;
+  msg+=`⏳ *Pending (${unpaid.length}):*\n${unpaid.length?unpaid.map(n=>"  • "+n).join("\n"):"  None"}\n\n`;
+  msg+=`💰 *Total Collected: ₹${total.toLocaleString()}*`;
+  window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+};
+</script>
+</body>
+</html>
